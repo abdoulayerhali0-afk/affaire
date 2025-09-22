@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau des Transactions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #000; color: #fff; font-family: sans-serif; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
+    th { background-color: #111; color: #fff; }
+    td { background-color: #1a1a1a; }
+    tr:hover td { background-color: #333; }
+    #soldeCard { background-color: #1a1a1a; color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 12px; cursor: pointer; transition: all 0.3s; }
+    #soldeCard:hover { background-color: #333; }
+    button { transition: all 0.3s; }
+    button:hover { opacity: 0.9; }
+  </style>
+</head>
+<body class="p-6 min-h-screen">
+
+<header class="flex justify-between items-center mb-12">
+  <h1 class="text-3xl font-extrabold text-indigo-400">Tableau des Transactions</h1>
+  <div id="soldeCard">
+    <label class="font-semibold">Solde :</label>
+    <span id="solde">0 f</span>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto">
+  <table class="rounded-xl overflow-hidden shadow-lg">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Jour</th>
+        <th>Heure</th>
+        <th>Description</th>
+        <th>Montant</th>
+        <th>Type</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <!-- Transactions seront insérées ici -->
+    </tbody>
+  </table>
+
+  <div class="mt-6 text-center">
+    <button id="resetBtn" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-2xl font-bold shadow-md hover:shadow-lg transition">
+      Réinitialiser Tout
+    </button>
+  </div>
+</main>
+
+<script>
+lucide.createIcons();
+
+// ----- Variables -----
+let solde = parseFloat(localStorage.getItem("solde")) || 0;
+const soldeSpan = document.getElementById("solde");
+const tableBody = document.getElementById("tableBody");
+
+// ----- Récupérer données depuis suivi -----
+let depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+let revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+
+// ----- Mettre à jour solde -----
+function updateSoldeDisplay(){
+    soldeSpan.textContent = solde.toFixed(2) + " f";
+}
+
+// ----- Ajouter transactions au tableau -----
+function renderTable(){
+    tableBody.innerHTML = "";
+
+    const allTransactions = [];
+
+    depenses.forEach(d => {
+        const now = new Date(d.date || Date.now());
+        allTransactions.push({
+            date: now.toLocaleDateString(),
+            jour: now.toLocaleDateString('fr-FR', { weekday: 'long' }),
+            heure: now.toLocaleTimeString(),
+            desc: d.desc,
+            montant: d.montant,
+            type: "Dépense"
+        });
+    });
+
+    revenus.forEach(r => {
+        const now = new Date(r.date || Date.now());
+        allTransactions.push({
+            date: now.toLocaleDateString(),
+            jour: now.toLocaleDateString('fr-FR', { weekday: 'long' }),
+            heure: now.toLocaleTimeString(),
+            desc: r.desc,
+            montant: r.montant,
+            type: "Revenu"
+        });
+    });
+
+    // Tri par date/heure descendante
+    allTransactions.sort((a,b)=> new Date(b.date+" "+b.heure) - new Date(a.date+" "+a.heure));
+
+    // Ajouter lignes
+    allTransactions.forEach(t => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${t.date}</td>
+            <td>${t.jour}</td>
+            <td>${t.heure}</td>
+            <td>${t.desc}</td>
+            <td>${t.type==="Dépense"? "-" : "+"}${t.montant} f</td>
+            <td>${t.type}</td>
+        `;
+        tableBody.appendChild(tr);
+    });
+
+    // Calcul du solde à partir des transactions
+    const totalDep = depenses.reduce((acc,d)=>acc+d.montant,0);
+    const totalRev = revenus.reduce((acc,r)=>acc+r.montant,0);
+    const totalsolde = revenus.reduce((acc,S)=>acc+S.montant,0);
+    solde = 0 + totalsolde - totalDep;
+    updateSoldeDisplay();
+}
+
+// ----- Bouton Réinitialiser -----
+document.getElementById("resetBtn").addEventListener("click", () => {
+    if(confirm("Voulez-vous vraiment réinitialiser toutes les données ? Cette action est irréversible.")){
+        // Réinitialiser solde
+        localStorage.setItem("solde", 0);
+
+        // Vider transactions
+        localStorage.removeItem("depenses");
+        localStorage.removeItem("revenus");
+
+        // Réinitialiser graphique si existant
+        localStorage.removeItem("graphData");
+
+        // Recharger la page
+        location.reload();
+    }
+});
+
+// ----- Initialisation -----
+renderTable();
+</script>
+
+</body>
+</html>

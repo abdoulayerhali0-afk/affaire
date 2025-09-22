@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Business</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #000; color: #fff; }
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .service-card { background: #111; transition: transform 0.3s, background 0.3s; cursor: pointer; }
+    .service-card:hover { transform: translateY(-10px) scale(1.03); background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .service-card:hover p { color: white; }
+    input, textarea { background-color: #222; color: #fff; border-color: #555; }
+    input:focus, textarea:focus { border-color: #667eea; }
+    button { transition: all 0.3s; }
+  </style>
+</head>
+<body class="bg-black text-white font-sans">
+
+<!-- Header -->
+<header class="flex items-center justify-between p-6 bg-gray-900 shadow-md sticky top-0 z-50">
+  <h1 class="text-2xl font-bold text-indigo-500">MonBusiness</h1>
+  <nav class="space-x-6 hidden md:flex">
+    <a href="#home" class="hover:text-indigo-400">Accueil</a>
+    <button id="aboutBtn" class="hover:text-indigo-400 font-semibold">À propos</button>
+    <a href="#services" class="hover:text-indigo-400">Services</a>
+    <button id="contactBtn" class="hover:text-indigo-400 font-semibold">Contact</button>
+  </nav>
+  <div class="flex items-center gap-6">
+    <div id="welcomeMessage" class="hidden font-semibold flex items-center gap-2"></div>
+    <div id="soldeDisplay" class="hidden font-bold text-green-400">
+      Solde: <span id="soldeValue">0</span> f
+    </div>
+  </div>
+</header>
+
+<!-- Hero / Formulaire -->
+<section id="home" class="text-center py-20 bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+  <h2 class="text-4xl font-bold mb-4">Suivez votre réussite avec nous 🚀</h2>
+  <p class="text-lg mb-6 max-w-xl mx-auto font-bold">
+    Fais notre éducation et organisez votre réussite
+  </p>
+  <form id="userForm" class="max-w-md mx-auto bg-gray-900 p-6 rounded-2xl shadow-md space-y-4 text-white">
+    <input type="text" id="firstName" placeholder="Prénom" required class="w-full border border-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <input type="text" id="lastName" placeholder="Nom" required class="w-full border border-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <input type="text" id="phone" placeholder="Numéro" required class="w-full border border-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl px-6 py-3 w-full font-bold">Envoyer</button>
+  </form>
+</section>
+
+<!-- Services -->
+<section id="services" class="py-16 bg-gray-800 hidden">
+  <h3 class="text-3xl font-bold text-center mb-12">Consultez nos services</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto px-4">
+    <div class="service-card p-6 rounded-2xl shadow-md fade-in">
+      <a href="suivi.html" class="block">
+        <h4 class="text-xl font-semibold mb-2">Mise des Dépenses et Revenus</h4>
+        <p>Apprenez à suivre vos finances et gérer vos mises efficacement.</p>
+      </a>
+    </div>
+    <div class="service-card p-6 rounded-2xl shadow-md fade-in">
+      <a href="graphisme.html" class="block">
+        <h4 class="text-xl font-semibold mb-2">Graphisme de suivi</h4>
+        <p>Visualisez vos dépenses et revenus grâce à un graphique clair.</p>
+      </a>
+    </div>
+    <div class="service-card p-6 rounded-2xl shadow-md fade-in">
+      <a href="tableau.html" class="block">
+        <h4 class="text-xl font-semibold mb-2">Tableau de gestion</h4>
+        <p>Apprenez à créer un site complet de A à Z.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-gray-300 text-center py-6 mt-12">
+  <p>© <span id="year"></span> MonBusiness. Tous droits réservés.</p>
+</footer>
+
+<!-- Modals Contact et À propos -->
+<div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+  <div class="bg-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-lg relative">
+    <button id="closeContactModal" class="absolute top-3 right-3 text-white font-bold">X</button>
+    <h3 class="text-2xl font-bold text-center text-indigo-500 mb-6">Contactez-nous</h3>
+    <div class="grid md:grid-cols-2 gap-6 text-center mb-6">
+      <div class="bg-gray-800 p-4 rounded-xl">
+        <i data-lucide="mail" class="inline text-indigo-500 w-5 h-5"></i>
+        <p class="mt-2 text-white">rhaliabdoulaye344@gmail.com</p>
+      </div>
+      <div class="bg-gray-800 p-4 rounded-xl">
+        <i data-lucide="phone" class="inline text-indigo-500 w-5 h-5"></i>
+        <p class="mt-2 text-white">+227 98064667</p>
+      </div>
+    </div>
+    <div class="flex justify-center gap-4 mb-6">
+      <a href="https://wa.me/22798064667" target="_blank" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-2xl font-bold">WhatsApp</a>
+      <a href="tel:+22798064667" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold">Appeler</a>
+    </div>
+    <form id="contactForm" class="space-y-4">
+      <input type="text" id="contactName" placeholder="Votre nom" required class="w-full border border-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <input type="email" id="contactEmail" placeholder="Votre email" required class="w-full border border-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <textarea id="contactMessage" placeholder="Votre message" required rows="4" class="w-full border border-gray-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <button type="submit" class="bg-green-500 hover:bg-green-600 text-white rounded-2xl px-6 py-3 w-full font-bold">Envoyer un message →</button>
+    </form>
+  </div>
+</div>
+
+<div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+  <div class="bg-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-2xl relative">
+    <button id="closeAboutModal" class="absolute top-3 right-3 text-white font-bold">X</button>
+    <h3 class="text-2xl font-bold text-center text-indigo-500 mb-6">À propos de nous</h3>
+    <p class="text-white text-justify space-y-4">
+      Bienvenue sur MonBusiness, votre plateforme complète pour gérer vos finances personnelles et professionnelles. Grâce à notre système intégré, vous pouvez suivre vos dépenses et revenus en temps réel, visualiser vos transactions sur un graphique clair, et consulter l’historique détaillé de toutes vos opérations dans un tableau intuitif et complet.
+Notre objectif est de vous offrir un outil simple, efficace et élégant pour :
+
+Optimiser votre solde et suivre son évolution.
+
+Enregistrer chaque transaction avec date, heure, description et montant.
+
+Visualiser vos finances grâce à des graphiques interactifs et colorés.
+
+Réinitialiser ou corriger vos données facilement, tout en gardant la synchronisation entre vos différents écrans (accueil, suivi, tableau).
+
+Avec MonBusiness, vous avez le contrôle total de votre argent, de vos décisions financières et de votre réussite, le tout dans une interface moderne et professionnelle. Rejoignez-nous et commencez à organiser vos finances dès aujourd’hui !
+    </p>
+  </div>
+</div>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+lucide.createIcons();
+
+// --- Solde (connecté à suivi.html) ---
+let solde = parseFloat(localStorage.getItem("solde")) || 0.00;
+const soldeDisplay = document.getElementById("soldeDisplay");
+const soldeValue = document.getElementById("soldeValue");
+
+function afficherSolde() {
+  solde = parseFloat(localStorage.getItem("solde")) || solde;
+  soldeValue.textContent = solde.toFixed(2);
+}
+
+// Mettre à jour le solde en direct si modifié ailleurs
+window.addEventListener("storage", afficherSolde);
+afficherSolde();
+
+// --- Formulaire accueil ---
+const form = document.getElementById("userForm");
+const welcomeMessageDiv = document.getElementById("welcomeMessage");
+const servicesSection = document.getElementById("services");
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  const firstName = document.getElementById("firstName").value.trim();
+  const lastName = document.getElementById("lastName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  if(firstName && lastName && phone){
+    localStorage.setItem("firstName", firstName);
+    localStorage.setItem("lastName", lastName);
+    localStorage.setItem("phone", phone);
+    welcomeMessageDiv.textContent = `Bienvenue, ${firstName} ${lastName} !`;
+    welcomeMessageDiv.classList.remove("hidden");
+    soldeDisplay.classList.remove("hidden");
+    afficherSolde();
+    form.style.display = "none";
+    servicesSection.classList.remove("hidden");
+  }
+});
+
+const storedFirst = localStorage.getItem("firstName");
+const storedLast = localStorage.getItem("lastName");
+if(storedFirst && storedLast){
+  welcomeMessageDiv.textContent = `Bienvenue, ${storedFirst} ${storedLast} !`;
+  welcomeMessageDiv.classList.remove("hidden");
+  soldeDisplay.classList.remove("hidden");
+  afficherSolde();
+  form.style.display = "none";
+  servicesSection.classList.remove("hidden");
+}
+
+// --- Modals Contact et À propos ---
+const contactBtn = document.getElementById("contactBtn");
+const aboutBtn = document.getElementById("aboutBtn");
+const contactModal = document.getElementById("contactModal");
+const closeContactModal = document.getElementById("closeContactModal");
+const aboutModal = document.getElementById("aboutModal");
+const closeAboutModal = document.getElementById("closeAboutModal");
+
+contactBtn.addEventListener("click", () => contactModal.classList.remove("hidden"));
+closeContactModal.addEventListener("click", () => contactModal.classList.add("hidden"));
+contactModal.addEventListener("click", e => { if(e.target===contactModal) contactModal.classList.add("hidden"); });
+
+aboutBtn.addEventListener("click", () => aboutModal.classList.remove("hidden"));
+closeAboutModal.addEventListener("click", () => aboutModal.classList.add("hidden"));
+aboutModal.addEventListener("click", e => { if(e.target===aboutModal) aboutModal.classList.add("hidden"); });
+
+// --- Animation fade-in ---
+const fadeElements = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {threshold: 0.1});
+fadeElements.forEach(el => observer.observe(el));
+
+// --- Contact Form → WhatsApp ---
+const contactForm = document.getElementById("contactForm");
+contactForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("contactName").value.trim();
+  const email = document.getElementById("contactEmail").value.trim();
+  const message = document.getElementById("contactMessage").value.trim();
+  if(name && email && message){
+    const phone = "22798064667";
+    const text = `Nom: ${name}\nEmail: ${email}\nMessage: ${message}`;
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+  }
+});
+</script>
+
+</body>
+</html>

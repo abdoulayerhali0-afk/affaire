@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graphiques Financiers Sombre</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+section {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+body {
+  background-color: #000; /* noir pur */
+}
+h1,h2 {
+  color: #fff;
+}
+</style>
+</head>
+<body class="m-0 p-4 flex flex-col gap-10 min-h-screen">
+
+<h1 class="text-3xl font-extrabold text-center mb-4">Suivi Financier Pro</h1>
+
+<!-- Courbe Solde -->
+<section class="flex-1 bg-gray-900 rounded-3xl p-6">
+  <h2 class="text-xl font-bold mb-4">Évolution du Solde</h2>
+  <canvas id="soldeChart" class="w-full h-64 md:h-96"></canvas>
+</section>
+
+<!-- Barres Transactions -->
+<section class="flex-1 bg-gray-900 rounded-3xl p-6">
+  <h2 class="text-xl font-bold mb-4">Transactions Dépenses / Revenus</h2>
+  <canvas id="barChart" class="w-full h-64 md:h-96"></canvas>
+</section>
+
+<script>
+// Récupérer les données
+const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+const revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+
+let transactions = [];
+depenses.forEach(d => transactions.push({desc: d.desc, montant: -d.montant}));
+revenus.forEach(r => transactions.push({desc: r.desc, montant: r.montant}));
+
+let labels = [];
+let soldeData = [];
+let solde = 5000;
+transactions.forEach(t => {
+  solde += t.montant;
+  labels.push(t.desc);
+  soldeData.push(solde);
+});
+
+// --- Courbe Solde ---
+const ctxSolde = document.getElementById('soldeChart').getContext('2d');
+const gradient = ctxSolde.createLinearGradient(0,0,0,400);
+gradient.addColorStop(0,'rgba(99,102,241,0.4)');
+gradient.addColorStop(1,'rgba(99,102,241,0)');
+
+new Chart(ctxSolde, {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Évolution du Solde (f)',
+      data: soldeData,
+      borderColor: 'rgba(99,102,241,1)',
+      backgroundColor: gradient,
+      tension: 0.4,
+      fill: true,
+      borderWidth: 3,
+      pointBackgroundColor: 'rgba(99,102,241,1)',
+      pointRadius: 6,
+      pointHoverRadius: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      title: { display: true, text: 'Courbe du Solde', font: {size:20, weight:'bold'}, color:'#fff' },
+      tooltip: {
+        mode: 'index',
+        intersect: false,
+        backgroundColor: 'rgba(0,0,0,0.8)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        bodyFont: {size: 14}
+      },
+      legend: { labels: { color:'#fff' } }
+    },
+    interaction: { mode: 'nearest', axis: 'x', intersect: false },
+    scales: {
+      x: { grid: { color:'rgba(255,255,255,0.1)' }, ticks: { color:'#fff' } },
+      y: { beginAtZero: false, grid: { color:'rgba(255,255,255,0.1)' }, ticks: { color:'#fff' } }
+    }
+  }
+});
+
+// --- Barres Transactions ---
+const ctxBar = document.getElementById('barChart').getContext('2d');
+const barColors = transactions.map(t => t.montant>=0 ? 'rgba(16,185,129,0.8)' : 'rgba(255,99,132,0.8)');
+
+new Chart(ctxBar, {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Montants (f)',
+      data: transactions.map(t => t.montant),
+      backgroundColor: barColors,
+      borderRadius: 10,
+      borderColor: barColors.map(c=>c.replace('0.8','1')),
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      title: { display: true, text: 'Transactions Dépenses/Révenus', font: {size:18, weight:'bold'}, color:'#fff' },
+      tooltip: {
+        backgroundColor: 'rgba(0,0,0,0.8)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        bodyFont: {size: 14}
+      },
+      legend: { labels: { color:'#fff' } }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color:'rgba(255,255,255,0.1)' }, ticks: { color:'#fff' } },
+      x: { grid: { display:false }, ticks: { color:'#fff' } }
+    }
+  }
+});
+</script>
+
+</body>
+</html>

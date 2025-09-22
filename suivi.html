@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi Financier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    ul { max-height: 250px; overflow-y: auto; padding-right: 8px; }
+    ul::-webkit-scrollbar { width: 6px; }
+    ul::-webkit-scrollbar-thumb { background-color: rgba(100,100,100,0.4); border-radius: 3px; }
+    ul::-webkit-scrollbar-track { background: transparent; }
+    body { background-color: #000; color: #fff; }
+    section.bg-red-50 { background-color: #2a1a1a !important; }
+    section.bg-green-50 { background-color: #1a2a1a !important; }
+    li.bg-red-100 { background-color: #3a1a1a !important; }
+    li.bg-green-100 { background-color: #1a3a1a !important; }
+    #soldeCard { background-color: #1a1a1a; color: #fff; cursor: pointer; }
+    input, button { background-color: #1f1f1f; color: #fff; }
+    input::placeholder { color: #aaa; }
+    button:hover { opacity: 0.9; }
+  </style>
+</head>
+<body class="p-6 min-h-screen">
+
+  <header class="flex justify-between items-center mb-12">
+    <h1 class="text-3xl font-extrabold text-indigo-400">Suivi Financier</h1>
+    <div id="soldeCard" class="shadow-lg rounded-xl px-4 py-2 flex items-center gap-2 hover:shadow-2xl transition">
+      <label class="font-semibold">Solde :</label>
+      <span id="solde" class="font-bold text-indigo-400">0 f</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10">
+
+    <!-- Dépenses -->
+    <section class="bg-red-50 shadow-lg rounded-3xl p-8 flex flex-col">
+      <h2 class="text-2xl font-bold text-red-500 mb-6">Dépenses</h2>
+      <form id="depenseForm" class="space-y-4">
+        <input type="text" id="depenseDesc" placeholder="Description" required class="w-full border border-red-600 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-400">
+        <input type="number" id="depenseMontant" placeholder="Montant" required class="w-full border border-red-600 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-400">
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white rounded-2xl px-6 py-3 w-full font-bold shadow-md hover:shadow-lg transition">Ajouter Dépense</button>
+      </form>
+      <ul id="listeDepenses" class="mt-6 space-y-2 text-sm"></ul>
+    </section>
+
+    <!-- Revenus -->
+    <section class="bg-green-50 shadow-lg rounded-3xl p-8 flex flex-col">
+      <h2 class="text-2xl font-bold text-green-400 mb-6">Revenus</h2>
+      <form id="revenuForm" class="space-y-4">
+        <input type="text" id="revenuDesc" placeholder="Description" required class="w-full border border-green-600 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-400">
+        <input type="number" id="revenuMontant" placeholder="Montant" required class="w-full border border-green-600 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-400">
+        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white rounded-2xl px-6 py-3 w-full font-bold shadow-md hover:shadow-lg transition">Ajouter Revenu</button>
+      </form>
+      <ul id="listeRevenus" class="mt-6 space-y-2 text-sm"></ul>
+    </section>
+
+  </main>
+
+  <!-- Bouton graphique -->
+  <div class="mt-8 text-center">
+    <button id="btnGraph" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold shadow-md hover:shadow-lg transition">
+      Voir Graphique
+    </button>
+  </div>
+
+  <script>
+    // ----- Variables -----
+    let solde = parseFloat(localStorage.getItem("solde")) || 5000;
+    let depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+    let revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+    let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+    const soldeSpan = document.getElementById("solde");
+    const depenseForm = document.getElementById('depenseForm');
+    const revenuForm = document.getElementById('revenuForm');
+    const listeDepenses = document.getElementById('listeDepenses');
+    const listeRevenus = document.getElementById('listeRevenus');
+
+    function updateSoldeDisplay() {
+      soldeSpan.textContent = solde.toFixed(2) + " f";
+      localStorage.setItem("solde", solde);
+    }
+
+    function renderLists() {
+      listeDepenses.innerHTML = "";
+      depenses.forEach(d => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="font-semibold text-red-600">- ${d.montant.toFixed(2)}f</span> ${d.desc}`;
+        li.classList.add("bg-red-100", "p-2", "rounded-xl", "shadow-sm");
+        listeDepenses.appendChild(li);
+      });
+
+      listeRevenus.innerHTML = "";
+      revenus.forEach(r => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="font-semibold text-green-400">+ ${r.montant.toFixed(2)}f</span> ${r.desc}`;
+        li.classList.add("bg-green-100", "p-2", "rounded-xl", "shadow-sm");
+        listeRevenus.appendChild(li);
+      });
+
+      // recalculer le solde total
+      let totalDep = depenses.reduce((acc,d)=>acc+d.montant,0);
+      let totalRev = revenus.reduce((acc,r)=>acc+r.montant,0);
+      solde = 0 + totalsolde - totalDep;
+      updateSoldeDisplay();
+    }
+
+    // ----- Fonction pour créer une transaction -----
+    function ajouterTransaction(type, desc, montant){
+      const now = new Date();
+      const tx = {
+        date: now.toLocaleDateString(),
+        jour: now.toLocaleDateString('fr-FR', { weekday: 'long' }),
+        heure: now.toLocaleTimeString(),
+        type: type,
+        desc: desc,
+        montant: montant
+      };
+      transactions.push(tx);
+      localStorage.setItem("transactions", JSON.stringify(transactions));
+    }
+
+    // ----- Ajouter dépense -----
+    depenseForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const desc = document.getElementById('depenseDesc').value;
+      const montant = parseFloat(document.getElementById('depenseMontant').value);
+      if(!isNaN(montant) && montant>0){
+        depenses.push({desc, montant});
+        solde -= montant;
+        updateSoldeDisplay();
+        localStorage.setItem("depenses", JSON.stringify(depenses));
+        ajouterTransaction("Dépense", desc, montant);
+        renderLists();
+        depenseForm.reset();
+      }
+    });
+
+    // ----- Ajouter revenu -----
+    revenuForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const desc = document.getElementById('revenuDesc').value;
+      const montant = parseFloat(document.getElementById('revenuMontant').value);
+      if(!isNaN(montant) && montant>0){
+        revenus.push({desc, montant});
+        solde += montant;
+        updateSoldeDisplay();
+        localStorage.setItem("revenus", JSON.stringify(revenus));
+        ajouterTransaction("Revenu", desc, montant);
+        renderLists();
+        revenuForm.reset();
+      }
+    });
+
+    // ----- Clic solde pour saisir le montant initial -----
+    document.getElementById("soldeCard").addEventListener("click", () => {
+      const valeur = prompt("Saisissez votre solde initial :", solde);
+      if(valeur !== null && !isNaN(parseFloat(valeur))){
+        solde = parseFloat(valeur);
+        updateSoldeDisplay();
+      }
+    });
+
+    // ----- Bouton graphique -----
+    document.getElementById("btnGraph").addEventListener("click", () => {
+      window.open("graphisme.html", "_blank", "fullscreen=yes,scrollbars=yes");
+    });
+
+    // ----- Initialisation -----
+    renderLists();
+  </script>
+</body>
+</html>
